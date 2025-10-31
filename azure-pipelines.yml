@@ -1,0 +1,82 @@
+# Azure DevOps Pipeline for Laravel Task Manager
+# This pipeline builds a Docker image and pushes it to Azure Container Registry (ACR)
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+  paths:
+    exclude:
+      - README.md
+      - docs/*
+      - '*.md'
+
+pr:
+  branches:
+    include:
+      - main
+      - develop
+
+variables:
+  - name: dockerRegistryServiceConnection
+    value: 'ACR-ServiceConnection' # Update with your service connection name
+  - name: imageRepository
+    value: 'laravel-task-manager'
+  - name: containerRegistry
+    value: 'yourregistry.azurecr.io' # Update with your ACR name
+  - name: dockerfilePath
+    value: '$(Build.SourcesDirectory)/Dockerfile'
+  - name: tag
+    value: '$(Build.BuildId)'
+  - name: vmImageName
+    value: 'ubuntu-latest'
+
+stages:
+  - stage: Build
+    displayName: 'Build and Test'
+    jobs:
+      - job: Test
+        displayName: 'Run Tests'
+        pool:
+          vmImage: $(vmImageName)
+        steps:
+          - template: pipelines/templates/test.yml
+
+  - stage: BuildImage
+    displayName: 'Build Docker Image'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - job: BuildAndPush
+        displayName: 'Build and Push Docker Image'
+        pool:
+          vmImage: $(vmImageName)
+        steps:
+          - template: pipelines/templates/build-docker.yml
+            parameters:
+              dockerRegistryServiceConnection: $(dockerRegistryServiceConnection)
+              imageRepository: $(imageRepository)
+              containerRegistry: $(containerRegistry)
+              dockerfilePath: $(dockerfilePath)
+              tag: $(tag)
+
+  - stage: Deploy
+    displayName: 'Deploy to Environment'
+    dependsOn: BuildImage
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployToProduction
+        displayName: 'Deploy to Production'
+        environment: 'production'
+        pool:
+          vmImage: $(vmImageName)
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: pipelines/templates/deploy.yml
+                  parameters:
+                    containerRegistry: $(containerRegistry)
+                    imageRepository: $(imageRepository)
+                    tag: $(tag)

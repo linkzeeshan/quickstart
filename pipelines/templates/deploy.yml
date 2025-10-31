@@ -1,0 +1,81 @@
+# Template for deploying to Azure Container Instances or Azure App Service
+
+parameters:
+  - name: containerRegistry
+    type: string
+  - name: imageRepository
+    type: string
+  - name: tag
+    type: string
+
+steps:
+  - script: |
+      echo "Deploying image: ${{ parameters.containerRegistry }}/${{ parameters.imageRepository }}:${{ parameters.tag }}"
+    displayName: 'Display deployment info'
+
+  # Option 1: Deploy to Azure Container Instances (ACI)
+  - task: AzureCLI@2
+    displayName: 'Deploy to Azure Container Instances'
+    inputs:
+      azureSubscription: 'Azure-ServiceConnection' # Update with your service connection
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        az container create \
+          --resource-group laravel-rg \
+          --name laravel-task-manager \
+          --image ${{ parameters.containerRegistry }}/${{ parameters.imageRepository }}:${{ parameters.tag }} \
+          --dns-name-label laravel-task-manager \
+          --ports 80 \
+          --environment-variables \
+            APP_ENV=production \
+            APP_DEBUG=false \
+            DB_CONNECTION=mysql \
+            DB_HOST=$(DB_HOST) \
+            DB_PORT=3306 \
+            DB_DATABASE=$(DB_DATABASE) \
+            DB_USERNAME=$(DB_USERNAME) \
+            DB_PASSWORD=$(DB_PASSWORD) \
+          --secure-environment-variables \
+            APP_KEY=$(APP_KEY) \
+          --cpu 1 \
+          --memory 1.5
+
+  # Option 2: Deploy to Azure App Service (Web App for Containers)
+  # Uncomment the following task if you prefer App Service deployment
+  
+  # - task: AzureWebAppContainer@1
+  #   displayName: 'Deploy to Azure App Service'
+  #   inputs:
+  #     azureSubscription: 'Azure-ServiceConnection'
+  #     appName: 'laravel-task-manager'
+  #     containers: '${{ parameters.containerRegistry }}/${{ parameters.imageRepository }}:${{ parameters.tag }}'
+  #     appSettings: |
+  #       -APP_ENV production
+  #       -APP_DEBUG false
+  #       -DB_CONNECTION mysql
+  #       -DB_HOST $(DB_HOST)
+  #       -DB_PORT 3306
+  #       -DB_DATABASE $(DB_DATABASE)
+  #       -DB_USERNAME $(DB_USERNAME)
+  #       -DB_PASSWORD $(DB_PASSWORD)
+  #       -APP_KEY $(APP_KEY)
+
+  # Option 3: Deploy to Azure Kubernetes Service (AKS)
+  # Uncomment if deploying to AKS
+  
+  # - task: KubernetesManifest@0
+  #   displayName: 'Deploy to AKS'
+  #   inputs:
+  #     action: 'deploy'
+  #     kubernetesServiceConnection: 'AKS-ServiceConnection'
+  #     namespace: 'production'
+  #     manifests: |
+  #       $(Pipeline.Workspace)/manifests/deployment.yml
+  #       $(Pipeline.Workspace)/manifests/service.yml
+  #     containers: '${{ parameters.containerRegistry }}/${{ parameters.imageRepository }}:${{ parameters.tag }}'
+
+  - script: |
+      echo "Deployment completed successfully!"
+      echo "Application URL: http://laravel-task-manager.azurecontainer.io"
+    displayName: 'Deployment summary'

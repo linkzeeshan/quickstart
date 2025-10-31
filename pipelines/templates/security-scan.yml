@@ -1,0 +1,52 @@
+# Template for security scanning
+
+steps:
+  - task: UsePHP@2
+    displayName: 'Setup PHP'
+    inputs:
+      version: '8.1'
+
+  - script: |
+      composer install --no-interaction --prefer-dist
+    displayName: 'Install dependencies'
+
+  - script: |
+      composer audit
+    displayName: 'Check for vulnerable dependencies'
+    continueOnError: true
+
+  - task: SonarCloudPrepare@1
+    displayName: 'Prepare SonarCloud analysis'
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      SonarCloud: 'SonarCloud-ServiceConnection'
+      organization: 'your-org'
+      scannerMode: 'CLI'
+      configMode: 'manual'
+      cliProjectKey: 'laravel-task-manager'
+      cliProjectName: 'Laravel Task Manager'
+      cliSources: 'app,routes,database'
+
+  - task: SonarCloudAnalyze@1
+    displayName: 'Run SonarCloud analysis'
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+
+  - task: SonarCloudPublish@1
+    displayName: 'Publish SonarCloud results'
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      pollingTimeoutSec: '300'
+
+  - task: WhiteSource@21
+    displayName: 'WhiteSource security scan'
+    continueOnError: true
+    inputs:
+      cwd: '$(System.DefaultWorkingDirectory)'
+      projectName: 'Laravel Task Manager'
+
+  - script: |
+      docker run --rm -v $(pwd):/app \
+        aquasec/trivy:latest \
+        filesystem --exit-code 0 --severity HIGH,CRITICAL /app
+    displayName: 'Trivy filesystem scan'
+    continueOnError: true

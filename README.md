@@ -1,66 +1,269 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Task Manager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A complete task management application built with Laravel 9, featuring CRUD operations, RESTful API, filtering, and a modern UI.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- ✅ **Complete CRUD Operations** - Create, Read, Update, Delete tasks
+- 🎯 **Task Management** - Organize tasks with status, priority, and due dates
+- 🔍 **Advanced Filtering** - Filter by status, priority, and search by title
+- 🎨 **Modern UI** - Beautiful gradient design with responsive layout
+- 🚀 **RESTful API** - Full API support for external integrations
+- ✔️ **Task Completion** - Mark tasks as completed with timestamps
+- 📊 **Task Relationships** - Tasks linked to users
+- 🧪 **Comprehensive Tests** - Feature tests for web and API endpoints
+- 🌱 **Database Seeding** - Sample data for quick testing
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend**: Laravel 9.x
+- **PHP**: 8.0+
+- **Database**: MySQL/PostgreSQL
+- **Frontend**: Blade Templates, Vite
+- **Styling**: Custom CSS with modern design
+- **Testing**: PHPUnit
 
-## Learning Laravel
+## Quick Start
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Prerequisites
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- PHP >= 8.0.2
+- Composer
+- Node.js & npm
+- MySQL or PostgreSQL
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Installation
 
-## Laravel Sponsors
+1. **Clone the repository**
+```bash
+git clone <repository-url>
+cd quickstart
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+2. **Install dependencies**
+```bash
+composer install
+npm install
+```
 
-### Premium Partners
+3. **Setup environment**
+```bash
+copy .env.example .env
+php artisan key:generate
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+4. **Configure database** in `.env`
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=laravel_tasks
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
+5. **Run migrations and seed**
+```bash
+php artisan migrate --seed
+```
+
+6. **Compile assets**
+```bash
+npm run dev
+```
+
+7. **Start server**
+```bash
+php artisan serve
+```
+
+Visit: `http://localhost:8000`
+
+## Default Credentials
+
+After seeding:
+- **Email**: admin@example.com
+- **Password**: password
+
+## Project Structure
+
+```
+app/
+├── Http/Controllers/
+│   ├── TaskController.php          # Web routes controller
+│   └── Api/TaskController.php      # API controller
+├── Models/
+│   ├── Task.php                    # Task model
+│   └── User.php                    # User model
+database/
+├── migrations/
+│   └── create_tasks_table.php      # Tasks table migration
+├── factories/
+│   └── TaskFactory.php             # Task factory for testing
+└── seeders/
+    └── TaskSeeder.php              # Sample data seeder
+resources/
+├── views/
+│   ├── layouts/app.blade.php       # Main layout
+│   └── tasks/                      # Task views
+│       ├── index.blade.php
+│       ├── create.blade.php
+│       ├── edit.blade.php
+│       └── show.blade.php
+└── css/app.css                     # Custom styles
+routes/
+├── web.php                         # Web routes
+└── api.php                         # API routes
+tests/
+├── Feature/
+│   ├── TaskTest.php                # Web feature tests
+│   └── TaskApiTest.php             # API tests
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/tasks` | List all tasks |
+| POST | `/api/tasks` | Create new task |
+| GET | `/api/tasks/{id}` | Get single task |
+| PUT | `/api/tasks/{id}` | Update task |
+| DELETE | `/api/tasks/{id}` | Delete task |
+| POST | `/api/tasks/{id}/complete` | Mark as completed |
+
+**Query Parameters:**
+- `status` - Filter by status (pending, in_progress, completed)
+- `priority` - Filter by priority (low, medium, high)
+- `search` - Search by title
+
+See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for detailed API documentation.
+
+## Web Routes
+
+- `/` - Welcome page
+- `/tasks` - List all tasks
+- `/tasks/create` - Create task form
+- `/tasks/{id}` - View task details
+- `/tasks/{id}/edit` - Edit task form
+
+## Task Properties
+
+- **Title** - Task name (required)
+- **Description** - Detailed description (optional)
+- **Status** - pending, in_progress, completed (required)
+- **Priority** - low, medium, high (required)
+- **Due Date** - Target completion date (optional)
+- **Completed At** - Auto-set when marked complete
+
+## Testing
+
+Run all tests:
+```bash
+php artisan test
+```
+
+Run specific test suite:
+```bash
+php artisan test --filter TaskTest
+php artisan test --filter TaskApiTest
+```
+
+## Docker & Deployment
+
+### Quick Docker Start
+
+```bash
+# Local development with Docker Compose
+docker-compose up -d
+
+# Access at http://localhost:8080
+```
+
+### Build and Push to ACR
+
+```bash
+# Build image
+docker build -t laravel-task-manager:latest .
+
+# Tag for ACR
+docker tag laravel-task-manager:latest yourregistry.azurecr.io/laravel-task-manager:latest
+
+# Push to ACR
+docker push yourregistry.azurecr.io/laravel-task-manager:latest
+```
+
+### Azure Pipeline
+
+The project includes a complete Azure DevOps pipeline:
+- Automated testing
+- Docker image building
+- Push to Azure Container Registry
+- Deployment to Azure
+
+See [DOCKER_QUICK_START.md](DOCKER_QUICK_START.md) for quick commands.
+
+## Documentation
+
+- [SETUP_GUIDE.md](SETUP_GUIDE.md) - Detailed setup instructions
+- [API_DOCUMENTATION.md](API_DOCUMENTATION.md) - Complete API reference
+- [PROJECT_REVIEW.md](PROJECT_REVIEW.md) - Project analysis and recommendations
+- [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md) - Docker and Azure deployment guide
+- [PIPELINE_SETUP.md](PIPELINE_SETUP.md) - Azure DevOps pipeline configuration
+- [DOCKER_QUICK_START.md](DOCKER_QUICK_START.md) - Quick reference for Docker commands
+
+## Development
+
+### Code Style
+```bash
+./vendor/bin/pint
+```
+
+### Clear Cache
+```bash
+php artisan config:clear
+php artisan cache:clear
+php artisan view:clear
+```
+
+### Generate New Components
+```bash
+php artisan make:model ModelName -mcr
+php artisan make:controller ControllerName
+php artisan make:migration create_table_name
+```
+
+## Production Deployment
+
+1. **Optimize application**
+```bash
+composer install --optimize-autoloader --no-dev
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+npm run build
+```
+
+2. **Set environment**
+```env
+APP_ENV=production
+APP_DEBUG=false
+```
+
+3. **Set permissions**
+```bash
+chmod -R 755 storage bootstrap/cache
+```
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Support
+
+For detailed setup instructions, see [SETUP_GUIDE.md](SETUP_GUIDE.md)
+
+For API usage, see [API_DOCUMENTATION.md](API_DOCUMENTATION.md)

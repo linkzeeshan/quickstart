@@ -1,0 +1,61 @@
+# Template for running Laravel tests
+
+steps:
+  - task: UseNode@1
+    displayName: 'Setup Node.js'
+    inputs:
+      version: '18.x'
+
+  - task: UsePHP@2
+    displayName: 'Setup PHP'
+    inputs:
+      version: '8.1'
+      addToPath: true
+
+  - script: |
+      php -v
+      composer --version
+    displayName: 'Display PHP and Composer versions'
+
+  - script: |
+      composer install --no-interaction --prefer-dist --optimize-autoloader
+    displayName: 'Install Composer dependencies'
+
+  - script: |
+      npm ci
+    displayName: 'Install NPM dependencies'
+
+  - script: |
+      cp .env.example .env
+      php artisan key:generate
+    displayName: 'Setup environment'
+
+  - script: |
+      npm run build
+    displayName: 'Build frontend assets'
+
+  - script: |
+      php artisan test --parallel
+    displayName: 'Run PHPUnit tests'
+    continueOnError: false
+
+  - task: PublishTestResults@2
+    displayName: 'Publish test results'
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: '**/test-results.xml'
+      failTaskOnFailedTests: true
+      testRunTitle: 'Laravel Tests'
+
+  - script: |
+      ./vendor/bin/pint --test
+    displayName: 'Check code style'
+    continueOnError: true
+
+  - task: PublishCodeCoverageResults@1
+    displayName: 'Publish code coverage'
+    condition: succeededOrFailed()
+    inputs:
+      codeCoverageTool: 'Cobertura'
+      summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage.xml'
